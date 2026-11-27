@@ -2,12 +2,7 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '**.zip'
-      - 'app/**'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - 'gradle.properties'
+    branches: [main]
 permissions:
   contents: read
 jobs:
