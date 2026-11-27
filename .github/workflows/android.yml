@@ -1,0 +1,41 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '**.zip'
+      - 'app/**'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'gradle.properties'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract uploaded project if needed
+        shell: bash
+        run: |
+          if [ ! -f settings.gradle ]; then
+            archive="$(find . -maxdepth 1 -type f -iname 'GPS-Comedy-Android-4.2-Kilo*.zip' -print -quit)"
+            test -n "$archive" || { echo "Upload GPS-Comedy-Android-4.2-Kilo.zip"; exit 1; }
+            unzip -o "$archive" -x '.github/*'
+          fi
+          test -f app/build.gradle
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GPS-Comedy-4.2-Kilo-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
