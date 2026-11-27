@@ -2,13 +2,14 @@ from pathlib import Path
 p=Path("app/src/main/assets/index.html")
 s=p.read_text()
 assert "4.2 KILO" in s
-s=s.replace("4.2 KILO","5.0 KILO")
+s=s.replace("4.2 KILO","5.1 KILO")
 s=s.replace("Date.now()-lastWarning>45000","Date.now()-lastWarning>45000&&!window.navPriority?.()")
-s=s.replace("</body>","<script src=\"navigation.js\"></script></body>")
+s=s.replace("window.nativeLocation=(lat,lon,accuracy,speed)=>","window.nativeLocation=(lat,lon,accuracy,speed,heading)=>").replace("latitude:lat,longitude:lon,accuracy,speed}})","latitude:lat,longitude:lon,accuracy,speed,heading}})")
+s=s.replace("</body>","<script src=\"road-speed.js\"></script><script src=\"navigation.js\"></script></body>")
 p.write_text(s)
 p=Path("app/build.gradle")
-s=p.read_text().replace("versionCode 42; versionName '4.2'","versionCode 50; versionName '5.0'")
-assert "versionCode 50" in s
+s=p.read_text().replace("versionCode 42; versionName '4.2'","versionCode 51; versionName '5.1'")
+assert "versionCode 51" in s
 p.write_text(s)
 p=Path("app/src/main/java/hu/gpscomedy/app/MainActivity.java")
 s=p.read_text()
@@ -24,7 +25,8 @@ method=r'''
    java.net.URL u=new java.net.URL(address);
    boolean allowed="https".equals(u.getProtocol())&&u.getUserInfo()==null&&u.getPort()==-1&&
       (("photon.komoot.io".equals(u.getHost())&&"/api/".equals(u.getPath()))||
-       ("routing.openstreetmap.de".equals(u.getHost())&&u.getPath().startsWith("/routed-car/route/v1/driving/")));
+       ("routing.openstreetmap.de".equals(u.getHost())&&u.getPath().startsWith("/routed-car/route/v1/driving/"))||
+       ("overpass-api.de".equals(u.getHost())&&"/api/interpreter".equals(u.getPath())));
    if(!allowed)return;
    new Thread(()->{
     java.net.HttpURLConnection c=null;
@@ -32,7 +34,7 @@ method=r'''
      c=(java.net.HttpURLConnection)u.openConnection();
      c.setConnectTimeout(12000);c.setReadTimeout(20000);c.setInstanceFollowRedirects(false);
      c.setRequestProperty("Accept","application/json");
-     c.setRequestProperty("User-Agent","GPS-Comedy/5.0 Android personal navigation");
+     c.setRequestProperty("User-Agent","GPS-Comedy/5.1 Android personal navigation");
      int code=c.getResponseCode();
      if(code!=200){runOnUiThread(()->js("window.navNetDone("+JSONObject.quote(id)+","+code+",\"\")"));return;}
      java.io.ByteArrayOutputStream buf=new java.io.ByteArrayOutputStream();
@@ -46,4 +48,8 @@ method=r'''
  }
 '''
 s=s.replace(" private TextToSpeech tts;",method+"\n private TextToSpeech tts;",1)
+s=s.replace("js(String.format(Locale.US,\"window.nativeLocation && window.nativeLocation(%.7f,%.7f,%.2f,%s)\",l.getLatitude(),l.getLongitude(),l.getAccuracy(),speed));", "String bearing=l.hasBearing()&&Float.isFinite(l.getBearing())?String.format(Locale.US,\"%.2f\",l.getBearing()):\"null\";\n  js(String.format(Locale.US,\"window.nativeLocation && window.nativeLocation(%.7f,%.7f,%.2f,%s,%s)\",l.getLatitude(),l.getLongitude(),l.getAccuracy(),speed,bearing));")
+s=s.replace("super.onStart();foreground=true;","super.onStart();foreground=true;if(requested&&fine())startGps();")
+s=s.replace("foreground=false;requested=false;stopGps();","foreground=false;stopGps();")
+s=s.replace("window.nativeStopped && window.nativeStopped()","window.navPaused && window.navPaused()")
 p.write_text(s)

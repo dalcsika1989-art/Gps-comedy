@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),S=require('./road-speed.js');
+const w=(id,speed,offset=0,t={})=>({id,tags:{maxspeed:speed,...t},geometry:[{lat:50,lon:8+offset},{lat:50.002,lon:8+offset}]});
+assert.equal(S.match([w(1,'50')],[8,50.001],5,0).limit,50);
+assert.equal(S.match([w(1,'50'),w(2,'30',.00008)],[8,50.001],8,0),null);
+assert.equal(S.match([w(1,'50',0,{'maxspeed:conditional':'30 @ (wet)'})],[8,50.001],5,0),null);
+assert.equal(S.match([w(1,'none')],[8,50.001],5,0),null);
+assert.equal(S.match([w(1,'50')],[8,50.001],50,0),null);
+assert.equal(S.getLimit({maxspeed:'50','maxspeed:forward':'30'},1),30);
+assert.equal(S.getLimit({maxspeed:'50','maxspeed:forward':'30'},0),null);
+assert.equal(S.number('30 mph'),48);
+console.log('Road speed tests passed');
