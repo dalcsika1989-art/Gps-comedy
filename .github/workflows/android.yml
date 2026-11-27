@@ -19,8 +19,12 @@ jobs:
             unzip -o "$archive" -x '.github/*'
           fi
           test -f app/build.gradle
-      - name: Apply GPS Comedy 5.1 navigation
+      - name: Apply GPS Comedy 5.2 navigation
         run: |
+          npm pack maplibre-gl@4.7.1 --ignore-scripts --silent
+          tar -xzf maplibre-gl-4.7.1.tgz package/dist/maplibre-gl.js package/dist/maplibre-gl.css package/LICENSE.txt || tar -xzf maplibre-gl-4.7.1.tgz package/dist/maplibre-gl.js package/dist/maplibre-gl.css
+          cp package/dist/maplibre-gl.js package/dist/maplibre-gl.css app/src/main/assets/
+          if [ -f package/LICENSE.txt ]; then cp package/LICENSE.txt app/src/main/assets/maplibre-LICENSE.txt; fi
           cp navigation/navigation.js navigation/road-speed.js app/src/main/assets/
           node navigation/road-speed.test.js
           python3 navigation/patch.py
@@ -48,6 +52,6 @@ jobs:
       - run: gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: GPS-Comedy-5.1-Kilo-debug
+          name: GPS-Comedy-5.2-Kilo-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
