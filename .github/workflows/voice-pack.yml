@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'voice-pack/**'
+      - 'navigation/**'
       - '.github/workflows/voice-pack.yml'
 permissions:
   contents: read
