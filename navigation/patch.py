@@ -2,15 +2,15 @@ from pathlib import Path
 p=Path("app/src/main/assets/index.html")
 s=p.read_text()
 assert "4.2 KILO" in s
-s=s.replace("4.2 KILO","5.2 KILO")
+s=s.replace("4.2 KILO","5.3 VOICE")
 s=s.replace("Date.now()-lastWarning>45000","Date.now()-lastWarning>45000&&!window.navPriority?.()")
 s=s.replace("window.nativeLocation=(lat,lon,accuracy,speed)=>","window.nativeLocation=(lat,lon,accuracy,speed,heading)=>").replace("latitude:lat,longitude:lon,accuracy,speed}})","latitude:lat,longitude:lon,accuracy,speed,heading}})")
 s=s.replace("</head>","<link rel=\"stylesheet\" href=\"maplibre-gl.css\"></head>")
 s=s.replace("</body>","<script src=\"maplibre-gl.js\"></script><script src=\"road-speed.js\"></script><script src=\"navigation.js\"></script></body>")
 p.write_text(s)
 p=Path("app/build.gradle")
-s=p.read_text().replace("versionCode 42; versionName '4.2'","versionCode 52; versionName '5.2'")
-assert "versionCode 52" in s
+s=p.read_text().replace("versionCode 42; versionName '4.2'","versionCode 53; versionName '5.3'")
+assert "versionCode 53" in s
 p.write_text(s)
 p=Path("app/src/main/java/hu/gpscomedy/app/MainActivity.java")
 s=p.read_text()
@@ -35,7 +35,7 @@ method=r'''
      c=(java.net.HttpURLConnection)u.openConnection();
      c.setConnectTimeout(12000);c.setReadTimeout(20000);c.setInstanceFollowRedirects(false);
      c.setRequestProperty("Accept","application/json");
-     c.setRequestProperty("User-Agent","GPS-Comedy/5.2 Android personal navigation");
+     c.setRequestProperty("User-Agent","GPS-Comedy/5.3 Android personal navigation");
      int code=c.getResponseCode();
      if(code!=200){runOnUiThread(()->js("window.navNetDone("+JSONObject.quote(id)+","+code+",\"\")"));return;}
      java.io.ByteArrayOutputStream buf=new java.io.ByteArrayOutputStream();
